@@ -13,4 +13,4 @@ $$
 \text{progreso} = \frac{V_{\text{semana actual}} - V_{\text{semana anterior}}}{V_{\text{semana anterior}}} \times 100
 $$
 
-En texto plano (para visores que no renderizan LaTeX):
+
