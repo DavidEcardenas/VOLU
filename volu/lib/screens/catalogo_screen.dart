@@ -1,4 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import '../database/database.dart';
+import '../main.dart';
+import '../widgets/catalogo/filter_chip.dart';
+import '../widgets/catalogo/exercise_card.dart';
 import 'detalle_ejercicio_screen.dart';
 
 class CatalogoScreen extends StatefulWidget {
@@ -12,12 +16,40 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   String _selectedMuscle = 'Pecho';
   String _selectedLevel = 'Todos';
 
-  final List<Map<String, String>> exercises = [
-    {'title': 'Press de banca', 'subtitle': '3 variantes · Básico', 'level': 'Básico'},
-    {'title': 'Press inclinado', 'subtitle': '2 variantes · Intermedio', 'level': 'Intermedio'},
-    {'title': 'Aperturas con mancuernas', 'subtitle': '2 variantes · Básico', 'level': 'Básico'},
-    {'title': 'Fondos en paralelas', 'subtitle': '1 variante · Avanzado', 'level': 'Avanzado'},
+  // Lista completa de grupos musculares según tu catálogo
+  final List<String> _muscleGroups = [
+    'Pecho',
+    'Espalda',
+    'Hombros',
+    'Bíceps',
+    'Tríceps',
+    'Antebrazo',
+    'Piernas',
+    'Glúteos',
+    'Pantorrillas',
+    'Abdomen',
+    'Cuerpo completo',
+    'Cardio',
   ];
+
+  Stream<List<Exercise>>? _exercisesStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExercises();
+  }
+
+  void _loadExercises() {
+    var query = database.select(database.exercises)
+      ..where((t) => t.muscleGroup.equals(_selectedMuscle));
+
+    if (_selectedLevel != 'Todos') {
+      query = query..where((t) => t.level.equals(_selectedLevel));
+    }
+
+    _exercisesStream = query.watch();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +69,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 children: [
                   const Text(
                     'Catálogo',
-                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF1F1F1F)),
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1F1F1F),
+                    ),
                   ),
                   Container(
                     decoration: BoxDecoration(
@@ -55,59 +91,125 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
               ),
               const SizedBox(height: 20),
 
-              // FILTROS MÚSCULO
+              // FILTROS MÚSCULO (dinámicos con todos los grupos)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: [
-                    _buildFilterChip("Pecho", _selectedMuscle == "Pecho", primaryGreen),
-                    const SizedBox(width: 10),
-                    _buildFilterChip("Espalda", _selectedMuscle == "Espalda", primaryGreen),
-                    const SizedBox(width: 10),
-                    _buildFilterChip("Bíceps", _selectedMuscle == "Bíceps", primaryGreen),
-                    const SizedBox(width: 10),
-                    _buildFilterChip("...", false, primaryGreen),
-                  ],
+                  children: _muscleGroups.map((muscle) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: FilterChipWidget(
+                        label: muscle,
+                        isSelected: _selectedMuscle == muscle,
+                        primaryColor: primaryGreen,
+                        onTap: () {
+                          setState(() {
+                            _selectedMuscle = muscle;
+                            _loadExercises();
+                          });
+                        },
+                      ),
+                    );
+                  }).toList(),
                 ),
               ),
               const SizedBox(height: 10),
-              
+
               // FILTROS NIVEL
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildFilterChip("Todos", _selectedLevel == "Todos", primaryGreen),
+                    FilterChipWidget(
+                      label: "Todos",
+                      isSelected: _selectedLevel == "Todos",
+                      primaryColor: primaryGreen,
+                      onTap: () {
+                        setState(() {
+                          _selectedLevel = "Todos";
+                          _loadExercises();
+                        });
+                      },
+                    ),
                     const SizedBox(width: 10),
-                    _buildFilterChip("Básico", _selectedLevel == "Básico", primaryGreen),
+                    FilterChipWidget(
+                      label: "Básico",
+                      isSelected: _selectedLevel == "Básico",
+                      primaryColor: primaryGreen,
+                      onTap: () {
+                        setState(() {
+                          _selectedLevel = "Básico";
+                          _loadExercises();
+                        });
+                      },
+                    ),
                     const SizedBox(width: 10),
-                    _buildFilterChip("Intermedio", _selectedLevel == "Intermedio", primaryGreen),
+                    FilterChipWidget(
+                      label: "Intermedio",
+                      isSelected: _selectedLevel == "Intermedio",
+                      primaryColor: primaryGreen,
+                      onTap: () {
+                        setState(() {
+                          _selectedLevel = "Intermedio";
+                          _loadExercises();
+                        });
+                      },
+                    ),
                     const SizedBox(width: 10),
-                    _buildFilterChip("Avanz.", _selectedLevel == "Avanz.", primaryGreen),
+                    FilterChipWidget(
+                      label: "Avanz.",
+                      isSelected: _selectedLevel == "Avanz.",
+                      primaryColor: primaryGreen,
+                      onTap: () {
+                        setState(() {
+                          _selectedLevel = "Avanz.";
+                          _loadExercises();
+                        });
+                      },
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
 
-              // LISTA DE EJERCICIOS
+              // LISTA DE EJERCICIOS DESDE DB
               Expanded(
-                child: ListView.separated(
-                  itemCount: exercises.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 15),
-                  itemBuilder: (context, index) {
-                    final exercise = exercises[index];
-                    return _buildExerciseCard(
-                      title: exercise['title']!,
-                      subtitle: exercise['subtitle']!,
-                      borderColor: borderColor,
-                      onTap: () {
-                        // Navegación normal, ahora el Navigator está anidado en el main.dart
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => DetalleEjercicioScreen(
-                              nombreEjercicio: exercise['title']!,
-                            ),
-                          ),
+                child: StreamBuilder<List<Exercise>>(
+                  stream: _exercisesStream,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError) {
+                      return Center(child: Text('Error: ${snapshot.error}'));
+                    }
+                    final exercises = snapshot.data ?? [];
+                    if (exercises.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'No hay ejercicios para estos filtros',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      );
+                    }
+                    return ListView.separated(
+                      itemCount: exercises.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 15),
+                      itemBuilder: (context, index) {
+                        final exercise = exercises[index];
+                        return ExerciseCard(
+                          title: exercise.name,
+                          subtitle: '${exercise.variantCount} variantes · ${exercise.level}',
+                          borderColor: borderColor,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => DetalleEjercicioScreen(
+                                  nombreEjercicio: exercise.name,
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
                     );
@@ -116,85 +218,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label, bool isSelected, Color primaryColor) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          if (label == "Todos" || label == "Básico" || label == "Intermedio" || label == "Avanz.") {
-            _selectedLevel = label;
-          } else if (label != "...") {
-            _selectedMuscle = label;
-          }
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? primaryColor : Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: primaryColor, width: 1.5),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : primaryColor,
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExerciseCard({
-    required String title,
-    required String subtitle,
-    required Color borderColor,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F0),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.play_arrow_outlined, color: Color(0xFF555555), size: 30),
-            ),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1565C0)),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF00796B)),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

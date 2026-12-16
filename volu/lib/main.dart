@@ -1,11 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'database/database.dart';
 import 'screens/catalogo_screen.dart';
 import 'screens/rutina_screen.dart';
 import 'screens/registro_screen.dart';
 import 'screens/progreso_screen.dart';
 
-void main() {
+// Variable global para acceder a la base de datos desde cualquier pantalla
+late AppDatabase database;
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  database = AppDatabase();
+  await database.seedIfEmpty();
   runApp(const MyApp());
 }
 
@@ -37,7 +44,6 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
-  // Claves para controlar la navegación interna de cada pestaña
   final GlobalKey<NavigatorState> _catalogoNavKey = GlobalKey<NavigatorState>();
   final GlobalKey<NavigatorState> _rutinaNavKey = GlobalKey<NavigatorState>();
   final GlobalKey<NavigatorState> _registroNavKey = GlobalKey<NavigatorState>();
@@ -46,7 +52,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Usamos IndexedStack para mantener el estado de cada pestaña
       body: IndexedStack(
         index: _currentIndex,
         children: [
@@ -56,7 +61,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           _buildNavigator(_progresoNavKey, const ProgresoScreen()),
         ],
       ),
-      
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF00796B),
@@ -64,7 +68,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         showUnselectedLabels: true,
         currentIndex: _currentIndex,
         onTap: (index) {
-          // LÓGICA PARA VOLVER AL INICIO SI YA ESTAMOS EN LA PESTAÑA
           if (_currentIndex == index) {
             switch (index) {
               case 0:
@@ -81,7 +84,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 break;
             }
           } else {
-            // Si cambiamos de pestaña, actualizamos el índice
             setState(() {
               _currentIndex = index;
             });
@@ -97,14 +99,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  // Esta función crea el navegador individual para cada pestaña
   Widget _buildNavigator(GlobalKey<NavigatorState> key, Widget rootScreen) {
     return Navigator(
       key: key,
       onGenerateRoute: (settings) {
-        return MaterialPageRoute(
-          builder: (context) => rootScreen,
-        );
+        return MaterialPageRoute(builder: (context) => rootScreen);
       },
     );
   }
