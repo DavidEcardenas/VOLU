@@ -6,7 +6,6 @@ import 'screens/rutina_screen.dart';
 import 'screens/registro_screen.dart';
 import 'screens/progreso_screen.dart';
 
-// Variable global para acceder a la base de datos desde cualquier pantalla
 late AppDatabase database;
 
 void main() async {

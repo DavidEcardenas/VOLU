@@ -17,12 +17,14 @@ class Exercises extends Table {
   TextColumn get equipment => text().nullable()();
   TextColumn get primaryMuscle => text().nullable()();
   IntColumn get variantCount => integer().withDefault(const Constant(0))();
+  TextColumn get steps => text().nullable()();
+  TextColumn get variants => text().nullable()();
 }
 
 // 2. Días de la semana
 class RoutineDays extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get dayOfWeek => integer()(); // 1=Lunes ... 7=Domingo
+  IntColumn get dayOfWeek => integer()();
   TextColumn get name => text()();
 }
 
@@ -56,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
@@ -67,9 +69,7 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  // Datos iniciales (catálogo y días)
   Future<void> seedIfEmpty() async {
-    // 1. Días de la semana
     final daysCount = await (select(routineDays)..limit(1)).get();
     if (daysCount.isEmpty) {
       await batch((b) {
@@ -85,7 +85,6 @@ class AppDatabase extends _$AppDatabase {
       });
     }
 
-    // 2. Catálogo de ejercicios (usando la lista completa)
     final exercisesCount = await (select(exercises)..limit(1)).get();
     if (exercisesCount.isEmpty) {
       await batch((b) {

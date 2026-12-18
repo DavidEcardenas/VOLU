@@ -1,15 +1,25 @@
 import 'package:material_ui/material_ui.dart';
+import '../database/database.dart';
 
 class DetalleEjercicioScreen extends StatelessWidget {
-  final String nombreEjercicio;
+  final Exercise ejercicio;
 
-  const DetalleEjercicioScreen({super.key, required this.nombreEjercicio});
+  const DetalleEjercicioScreen({super.key, required this.ejercicio});
 
   @override
   Widget build(BuildContext context) {
     const Color primaryGreen = Color(0xFF00796B);
     const Color borderColor = Color(0xFFE0E0E0);
     const Color textColor = Color(0xFF1F1F1F);
+
+    final pasos = (ejercicio.steps ?? '')
+        .split('\n')
+        .where((s) => s.trim().isNotEmpty)
+        .toList();
+    final variantes = (ejercicio.variants ?? '')
+        .split('|')
+        .where((s) => s.trim().isNotEmpty)
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -38,7 +48,7 @@ class DetalleEjercicioScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                nombreEjercicio,
+                ejercicio.name,
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -48,9 +58,9 @@ class DetalleEjercicioScreen extends StatelessWidget {
               const SizedBox(height: 15),
               Row(
                 children: [
-                  _buildTag("Pecho", isFilled: true, primaryGreen: primaryGreen),
+                  _buildTag(ejercicio.muscleGroup, isFilled: true, primaryGreen: primaryGreen),
                   const SizedBox(width: 10),
-                  _buildTag("Básico", isFilled: false, primaryGreen: primaryGreen),
+                  _buildTag(ejercicio.level, isFilled: false, primaryGreen: primaryGreen),
                 ],
               ),
               const SizedBox(height: 25),
@@ -76,8 +86,11 @@ class DetalleEjercicioScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Pectoral mayor',
-                            style: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 14),
+                            ejercicio.primaryMuscle ?? '—',
+                            style: TextStyle(
+                              color: textColor.withValues(alpha: 0.8),
+                              fontSize: 14,
+                            ),
                           ),
                         ],
                       ),
@@ -96,8 +109,11 @@ class DetalleEjercicioScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Barra y banco plano',
-                            style: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 14),
+                            ejercicio.equipment ?? '—',
+                            style: TextStyle(
+                              color: textColor.withValues(alpha: 0.8),
+                              fontSize: 14,
+                            ),
                           ),
                         ],
                       ),
@@ -132,9 +148,10 @@ class DetalleEjercicioScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 15),
-              _buildPaso(1, "Acuéstate con los pies firmes y junta los omóplatos."),
-              _buildPaso(2, "Baja la barra con control hacia la parte media del pecho."),
-              _buildPaso(3, "Empuja hacia arriba sin rebotar la barra."),
+              if (pasos.isEmpty)
+                const Text('Sin instrucciones detalladas', style: TextStyle(color: Colors.grey))
+              else
+                ...List.generate(pasos.length, (i) => _buildPaso(i + 1, pasos[i])),
               const SizedBox(height: 25),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -148,7 +165,7 @@ class DetalleEjercicioScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '3 variantes',
+                    '${ejercicio.variantCount} variantes',
                     style: TextStyle(
                       color: primaryGreen,
                       fontWeight: FontWeight.w600,
@@ -158,18 +175,20 @@ class DetalleEjercicioScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 15),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildVarianteChip("Con mancuernas"),
-                    const SizedBox(width: 10),
-                    _buildVarianteChip("Agarre cerrado"),
-                    const SizedBox(width: 10),
-                    _buildVarianteChip("Con pausa"),
-                  ],
+              if (variantes.isEmpty)
+                const Text('Sin variantes registradas', style: TextStyle(color: Colors.grey))
+              else
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: variantes
+                        .map((v) => Padding(
+                              padding: const EdgeInsets.only(right: 10),
+                              child: _buildVarianteChip(v),
+                            ))
+                        .toList(),
+                  ),
                 ),
-              ),
               const SizedBox(height: 20),
             ],
           ),

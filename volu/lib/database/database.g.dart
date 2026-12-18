@@ -111,6 +111,26 @@ class $ExercisesTable extends Exercises
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _stepsMeta = const VerificationMeta('steps');
+  @override
+  late final GeneratedColumn<String> steps = GeneratedColumn<String>(
+    'steps',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _variantsMeta = const VerificationMeta(
+    'variants',
+  );
+  @override
+  late final GeneratedColumn<String> variants = GeneratedColumn<String>(
+    'variants',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -122,6 +142,8 @@ class $ExercisesTable extends Exercises
     equipment,
     primaryMuscle,
     variantCount,
+    steps,
+    variants,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -204,6 +226,18 @@ class $ExercisesTable extends Exercises
         ),
       );
     }
+    if (data.containsKey('steps')) {
+      context.handle(
+        _stepsMeta,
+        steps.isAcceptableOrUnknown(data['steps']!, _stepsMeta),
+      );
+    }
+    if (data.containsKey('variants')) {
+      context.handle(
+        _variantsMeta,
+        variants.isAcceptableOrUnknown(data['variants']!, _variantsMeta),
+      );
+    }
     return context;
   }
 
@@ -249,6 +283,14 @@ class $ExercisesTable extends Exercises
         DriftSqlType.int,
         data['${effectivePrefix}variant_count'],
       )!,
+      steps: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}steps'],
+      ),
+      variants: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variants'],
+      ),
     );
   }
 
@@ -268,6 +310,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   final String? equipment;
   final String? primaryMuscle;
   final int variantCount;
+  final String? steps;
+  final String? variants;
   const Exercise({
     required this.id,
     required this.name,
@@ -278,6 +322,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     this.equipment,
     this.primaryMuscle,
     required this.variantCount,
+    this.steps,
+    this.variants,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -299,6 +345,12 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       map['primary_muscle'] = Variable<String>(primaryMuscle);
     }
     map['variant_count'] = Variable<int>(variantCount);
+    if (!nullToAbsent || steps != null) {
+      map['steps'] = Variable<String>(steps);
+    }
+    if (!nullToAbsent || variants != null) {
+      map['variants'] = Variable<String>(variants);
+    }
     return map;
   }
 
@@ -321,6 +373,12 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ? const Value.absent()
           : Value(primaryMuscle),
       variantCount: Value(variantCount),
+      steps: steps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(steps),
+      variants: variants == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variants),
     );
   }
 
@@ -339,6 +397,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       equipment: serializer.fromJson<String?>(json['equipment']),
       primaryMuscle: serializer.fromJson<String?>(json['primaryMuscle']),
       variantCount: serializer.fromJson<int>(json['variantCount']),
+      steps: serializer.fromJson<String?>(json['steps']),
+      variants: serializer.fromJson<String?>(json['variants']),
     );
   }
   @override
@@ -354,6 +414,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'equipment': serializer.toJson<String?>(equipment),
       'primaryMuscle': serializer.toJson<String?>(primaryMuscle),
       'variantCount': serializer.toJson<int>(variantCount),
+      'steps': serializer.toJson<String?>(steps),
+      'variants': serializer.toJson<String?>(variants),
     };
   }
 
@@ -367,6 +429,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     Value<String?> equipment = const Value.absent(),
     Value<String?> primaryMuscle = const Value.absent(),
     int? variantCount,
+    Value<String?> steps = const Value.absent(),
+    Value<String?> variants = const Value.absent(),
   }) => Exercise(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -379,6 +443,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
         ? primaryMuscle.value
         : this.primaryMuscle,
     variantCount: variantCount ?? this.variantCount,
+    steps: steps.present ? steps.value : this.steps,
+    variants: variants.present ? variants.value : this.variants,
   );
   Exercise copyWithCompanion(ExercisesCompanion data) {
     return Exercise(
@@ -399,6 +465,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       variantCount: data.variantCount.present
           ? data.variantCount.value
           : this.variantCount,
+      steps: data.steps.present ? data.steps.value : this.steps,
+      variants: data.variants.present ? data.variants.value : this.variants,
     );
   }
 
@@ -413,7 +481,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('videoUrl: $videoUrl, ')
           ..write('equipment: $equipment, ')
           ..write('primaryMuscle: $primaryMuscle, ')
-          ..write('variantCount: $variantCount')
+          ..write('variantCount: $variantCount, ')
+          ..write('steps: $steps, ')
+          ..write('variants: $variants')
           ..write(')'))
         .toString();
   }
@@ -429,6 +499,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     equipment,
     primaryMuscle,
     variantCount,
+    steps,
+    variants,
   );
   @override
   bool operator ==(Object other) =>
@@ -442,7 +514,9 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.videoUrl == this.videoUrl &&
           other.equipment == this.equipment &&
           other.primaryMuscle == this.primaryMuscle &&
-          other.variantCount == this.variantCount);
+          other.variantCount == this.variantCount &&
+          other.steps == this.steps &&
+          other.variants == this.variants);
 }
 
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
@@ -455,6 +529,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<String?> equipment;
   final Value<String?> primaryMuscle;
   final Value<int> variantCount;
+  final Value<String?> steps;
+  final Value<String?> variants;
   const ExercisesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -465,6 +541,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.equipment = const Value.absent(),
     this.primaryMuscle = const Value.absent(),
     this.variantCount = const Value.absent(),
+    this.steps = const Value.absent(),
+    this.variants = const Value.absent(),
   });
   ExercisesCompanion.insert({
     this.id = const Value.absent(),
@@ -476,6 +554,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.equipment = const Value.absent(),
     this.primaryMuscle = const Value.absent(),
     this.variantCount = const Value.absent(),
+    this.steps = const Value.absent(),
+    this.variants = const Value.absent(),
   }) : name = Value(name),
        muscleGroup = Value(muscleGroup),
        level = Value(level);
@@ -489,6 +569,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<String>? equipment,
     Expression<String>? primaryMuscle,
     Expression<int>? variantCount,
+    Expression<String>? steps,
+    Expression<String>? variants,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -500,6 +582,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (equipment != null) 'equipment': equipment,
       if (primaryMuscle != null) 'primary_muscle': primaryMuscle,
       if (variantCount != null) 'variant_count': variantCount,
+      if (steps != null) 'steps': steps,
+      if (variants != null) 'variants': variants,
     });
   }
 
@@ -513,6 +597,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<String?>? equipment,
     Value<String?>? primaryMuscle,
     Value<int>? variantCount,
+    Value<String?>? steps,
+    Value<String?>? variants,
   }) {
     return ExercisesCompanion(
       id: id ?? this.id,
@@ -524,6 +610,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       equipment: equipment ?? this.equipment,
       primaryMuscle: primaryMuscle ?? this.primaryMuscle,
       variantCount: variantCount ?? this.variantCount,
+      steps: steps ?? this.steps,
+      variants: variants ?? this.variants,
     );
   }
 
@@ -557,6 +645,12 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (variantCount.present) {
       map['variant_count'] = Variable<int>(variantCount.value);
     }
+    if (steps.present) {
+      map['steps'] = Variable<String>(steps.value);
+    }
+    if (variants.present) {
+      map['variants'] = Variable<String>(variants.value);
+    }
     return map;
   }
 
@@ -571,7 +665,9 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('videoUrl: $videoUrl, ')
           ..write('equipment: $equipment, ')
           ..write('primaryMuscle: $primaryMuscle, ')
-          ..write('variantCount: $variantCount')
+          ..write('variantCount: $variantCount, ')
+          ..write('steps: $steps, ')
+          ..write('variants: $variants')
           ..write(')'))
         .toString();
   }
@@ -1649,6 +1745,8 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<String?> equipment,
   Value<String?> primaryMuscle,
   Value<int> variantCount,
+  Value<String?> steps,
+  Value<String?> variants,
 });
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<int> id,
@@ -1660,6 +1758,8 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<String?> equipment,
   Value<String?> primaryMuscle,
   Value<int> variantCount,
+  Value<String?> steps,
+  Value<String?> variants,
 });
 
 final class $$ExercisesTableReferences
@@ -1756,6 +1856,16 @@ class $$ExercisesTableFilterComposer
 
   ColumnFilters<int> get variantCount => $composableBuilder(
     column: $table.variantCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get steps => $composableBuilder(
+    column: $table.steps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variants => $composableBuilder(
+    column: $table.variants,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1863,6 +1973,16 @@ class $$ExercisesTableOrderingComposer
     column: $table.variantCount,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get steps => $composableBuilder(
+    column: $table.steps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get variants => $composableBuilder(
+    column: $table.variants,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExercisesTableAnnotationComposer
@@ -1908,6 +2028,12 @@ class $$ExercisesTableAnnotationComposer
     column: $table.variantCount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get steps =>
+      $composableBuilder(column: $table.steps, builder: (column) => column);
+
+  GeneratedColumn<String> get variants =>
+      $composableBuilder(column: $table.variants, builder: (column) => column);
 
   Expression<T> routineExercisesRefs<T extends Object>(
     Expression<T> Function($$RoutineExercisesTableAnnotationComposer a) f,
@@ -2000,6 +2126,8 @@ class $$ExercisesTableTableManager
                 Value<String?> equipment = const Value.absent(),
                 Value<String?> primaryMuscle = const Value.absent(),
                 Value<int> variantCount = const Value.absent(),
+                Value<String?> steps = const Value.absent(),
+                Value<String?> variants = const Value.absent(),
               }) => ExercisesCompanion(
                 id: id,
                 name: name,
@@ -2010,6 +2138,8 @@ class $$ExercisesTableTableManager
                 equipment: equipment,
                 primaryMuscle: primaryMuscle,
                 variantCount: variantCount,
+                steps: steps,
+                variants: variants,
               ),
           createCompanionCallback:
               ({
@@ -2022,6 +2152,8 @@ class $$ExercisesTableTableManager
                 Value<String?> equipment = const Value.absent(),
                 Value<String?> primaryMuscle = const Value.absent(),
                 Value<int> variantCount = const Value.absent(),
+                Value<String?> steps = const Value.absent(),
+                Value<String?> variants = const Value.absent(),
               }) => ExercisesCompanion.insert(
                 id: id,
                 name: name,
@@ -2032,6 +2164,8 @@ class $$ExercisesTableTableManager
                 equipment: equipment,
                 primaryMuscle: primaryMuscle,
                 variantCount: variantCount,
+                steps: steps,
+                variants: variants,
               ),
           withReferenceMapper: (p0) => p0
               .map(

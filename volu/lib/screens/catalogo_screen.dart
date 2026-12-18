@@ -16,7 +16,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
   String _selectedMuscle = 'Pecho';
   String _selectedLevel = 'Todos';
 
-  // Lista completa de grupos musculares según tu catálogo
   final List<String> _muscleGroups = [
     'Pecho',
     'Espalda',
@@ -63,7 +62,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // HEADER
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -82,16 +80,12 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                     ),
                     child: IconButton(
                       icon: const Icon(Icons.settings, size: 20, color: Colors.grey),
-                      onPressed: () {
-                        
-                      },
+                      onPressed: () {},
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
-
-              // FILTROS MÚSCULO (dinámicos con todos los grupos)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -114,8 +108,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-
-              // FILTROS NIVEL
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -171,8 +163,6 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // LISTA DE EJERCICIOS DESDE DB
               Expanded(
                 child: StreamBuilder<List<Exercise>>(
                   stream: _exercisesStream,
@@ -205,7 +195,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) => DetalleEjercicioScreen(
-                                  nombreEjercicio: exercise.name,
+                                  ejercicio: exercise,
                                 ),
                               ),
                             );
