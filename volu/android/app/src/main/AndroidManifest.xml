@@ -41,5 +41,12 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Necesario para abrir enlaces HTTPS (YouTube) en Android 11+ -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <!-- Opcional: permite detectar la app oficial de YouTube -->
+        <package android:name="com.google.android.youtube" />
     </queries>
 </manifest>

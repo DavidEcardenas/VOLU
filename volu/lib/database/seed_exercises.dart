@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
  
 import 'database.dart';
  
-const _videoUrl = 'https://www.youtube.com/watch?v=x3lICZ3-N04';
+const _videoUrl = 'https://www.youtube.com/watch?v=DsvJ7iv_d7Y&t=4s';
  
 ExercisesCompanion _ex(
   String name,

@@ -16,6 +16,12 @@ dependencies:
   drift_flutter: ^0.3.0
   path_provider: ^2.1.0
 
+  # Abrir enlaces externos (YouTube)
+  url_launcher: ^6.2.5
+
+  # Reproductor de YouTube embebido
+  youtube_player_flutter: ^10.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

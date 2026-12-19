@@ -36,6 +36,11 @@ class RoutineExercises extends Table {
   IntColumn get exerciseId =>
       integer().references(Exercises, #id, onDelete: KeyAction.cascade)();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {routineDayId, exerciseId},
+      ];
 }
 
 // 4. Registros de series

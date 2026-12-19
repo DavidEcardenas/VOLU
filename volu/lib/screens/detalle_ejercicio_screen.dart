@@ -1,25 +1,52 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../database/database.dart';
 
-class DetalleEjercicioScreen extends StatelessWidget {
+class DetalleEjercicioScreen extends StatefulWidget {
   final Exercise ejercicio;
 
   const DetalleEjercicioScreen({super.key, required this.ejercicio});
+
+  @override
+  State<DetalleEjercicioScreen> createState() => _DetalleEjercicioScreenState();
+}
+
+class _DetalleEjercicioScreenState extends State<DetalleEjercicioScreen> {
+  YoutubePlayerController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    final url = widget.ejercicio.videoUrl;
+    if (url != null && url.isNotEmpty) {
+      // 1. Usar el nuevo método estático convertUrlToId
+      final videoId = YoutubePlayerController.convertUrlToId(url);
+      if (videoId != null) {
+        // 2. Usar el constructor fromVideoId + YoutubePlayerParams
+        _controller = YoutubePlayerController.fromVideoId(
+          videoId: videoId,
+          autoPlay: false,
+          params: const YoutubePlayerParams(
+            mute: false,
+            showFullscreenButton: true,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    // 3. Usar close() en lugar de dispose()
+    _controller?.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     const Color primaryGreen = Color(0xFF00796B);
     const Color borderColor = Color(0xFFE0E0E0);
     const Color textColor = Color(0xFF1F1F1F);
-
-    final pasos = (ejercicio.steps ?? '')
-        .split('\n')
-        .where((s) => s.trim().isNotEmpty)
-        .toList();
-    final variantes = (ejercicio.variants ?? '')
-        .split('|')
-        .where((s) => s.trim().isNotEmpty)
-        .toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -29,6 +56,7 @@ class DetalleEjercicioScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Botón Volver
               GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Row(
@@ -47,8 +75,10 @@ class DetalleEjercicioScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+
+              // Título y Etiquetas
               Text(
-                ejercicio.name,
+                widget.ejercicio.name,
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -58,12 +88,14 @@ class DetalleEjercicioScreen extends StatelessWidget {
               const SizedBox(height: 15),
               Row(
                 children: [
-                  _buildTag(ejercicio.muscleGroup, isFilled: true, primaryGreen: primaryGreen),
+                  _buildTag(widget.ejercicio.muscleGroup, isFilled: true, primaryGreen: primaryGreen),
                   const SizedBox(width: 10),
-                  _buildTag(ejercicio.level, isFilled: false, primaryGreen: primaryGreen),
+                  _buildTag(widget.ejercicio.level, isFilled: false, primaryGreen: primaryGreen),
                 ],
               ),
               const SizedBox(height: 25),
+
+              // Tarjeta de Información
               Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
@@ -86,11 +118,8 @@ class DetalleEjercicioScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            ejercicio.primaryMuscle ?? '—',
-                            style: TextStyle(
-                              color: textColor.withValues(alpha: 0.8),
-                              fontSize: 14,
-                            ),
+                            widget.ejercicio.primaryMuscle ?? '—',
+                            style: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 14),
                           ),
                         ],
                       ),
@@ -109,11 +138,8 @@ class DetalleEjercicioScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            ejercicio.equipment ?? '—',
-                            style: TextStyle(
-                              color: textColor.withValues(alpha: 0.8),
-                              fontSize: 14,
-                            ),
+                            widget.ejercicio.equipment ?? '—',
+                            style: TextStyle(color: textColor.withValues(alpha: 0.8), fontSize: 14),
                           ),
                         ],
                       ),
@@ -122,23 +148,34 @@ class DetalleEjercicioScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 25),
-              Container(
-                height: 180,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0F0),
+
+              // Reproductor de video integrado (nueva API)
+              if (_controller != null)
+                ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: borderColor, width: 1.5),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.play_arrow_outlined,
-                    size: 50,
-                    color: Color(0xFF555555),
+                  child: YoutubePlayer(
+                    controller: _controller!,
+                  ),
+                )
+              else
+                Container(
+                  height: 180,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0F0F0),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: borderColor, width: 1.5),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'Este ejercicio no tiene video disponible',
+                      style: TextStyle(color: Colors.grey),
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 25),
+
+              // Descripción
               const Text(
                 'Cómo hacerlo',
                 style: TextStyle(
@@ -148,11 +185,17 @@ class DetalleEjercicioScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 15),
-              if (pasos.isEmpty)
-                const Text('Sin instrucciones detalladas', style: TextStyle(color: Colors.grey))
-              else
-                ...List.generate(pasos.length, (i) => _buildPaso(i + 1, pasos[i])),
+              Text(
+                widget.ejercicio.description ?? 'Sin descripción disponible.',
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Color(0xFF333333),
+                  height: 1.4,
+                ),
+              ),
               const SizedBox(height: 25),
+
+              // Variantes
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -165,7 +208,7 @@ class DetalleEjercicioScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${ejercicio.variantCount} variantes',
+                    '${widget.ejercicio.variantCount} variantes',
                     style: TextStyle(
                       color: primaryGreen,
                       fontWeight: FontWeight.w600,
@@ -175,20 +218,18 @@ class DetalleEjercicioScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 15),
-              if (variantes.isEmpty)
-                const Text('Sin variantes registradas', style: TextStyle(color: Colors.grey))
-              else
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: variantes
-                        .map((v) => Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: _buildVarianteChip(v),
-                            ))
-                        .toList(),
-                  ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildVarianteChip("Con mancuernas"),
+                    const SizedBox(width: 10),
+                    _buildVarianteChip("Agarre cerrado"),
+                    const SizedBox(width: 10),
+                    _buildVarianteChip("Con pausa"),
+                  ],
                 ),
+              ),
               const SizedBox(height: 20),
             ],
           ),
@@ -212,46 +253,6 @@ class DetalleEjercicioScreen extends StatelessWidget {
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
-      ),
-    );
-  }
-
-  Widget _buildPaso(int numero, String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0F2F1),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Center(
-              child: Text(
-                numero.toString(),
-                style: const TextStyle(
-                  color: Color(0xFF00796B),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              texto,
-              style: const TextStyle(
-                fontSize: 15,
-                color: Color(0xFF333333),
-                height: 1.3,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
